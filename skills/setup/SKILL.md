@@ -44,21 +44,11 @@ Show them `studio.md` in short and ask if it is right.
 
 ## 5. Optional: extra skills
 
-The team works without these. They are free, open source (MIT) and made by other people. Look at what is already in `~/.claude/skills/`, then suggest **only** what fits their answers, at most five, one line each on what it adds. Install only the ones they say yes to.
+The team works without these. Open [docs/SKILLS.md](../../docs/SKILLS.md) in the plugin's folder: the full list, who uses what, and how to install one. Say that they are free, made by other people, and entirely their choice. Leave out what is already in `~/.claude/skills/`, then:
 
-| Skill | For | Repo | Folder in the repo |
-|---|---|---|---|
-| `hig-review` | iPhone and Mac design checks | `dickwu/apple-design-skill` | the repo's root |
-| `apple-design` | Apple-style motion and type on the web | `emilkowalski/skills` | `skills/apple-design` |
-| `prototype` | several versions of one screen to compare | `emilkowalski/skills` | `skills/prototype` |
-| `emil-design-eng` | polish on web components | `emilkowalski/skills` | `skills/emil-design-eng` |
-| `break-ui` | tests screens with worst-case content | `emilkowalski/skills` | `skills/break-ui` |
-| `mobile-native` | sites that feel right on a phone | `emilkowalski/skills` | `skills/mobile-native` |
-| `gestures` | drag and swipe | `emilkowalski/skills` | `skills/gestures` |
-| `write-swift` | modern Swift | `emilkowalski/skills` | `skills/write-swift` |
-| `ponytail` | less code for the same result | `dietrichgebert/ponytail` | `skills/ponytail` |
-
-For each yes: clone the repo from GitHub (`--depth 1`) into a temporary folder, read the `SKILL.md` and look at any scripts in that folder. If something looks wrong, stop and say so. Then copy the folder to `~/.claude/skills/<skill>/`. Never overwrite one that exists. Leave out `.git` when copying a repo's root.
+1. Suggest at most five that fit their answers, one line each on what it adds.
+2. Tell them how many more are on the list, and show it if they want.
+3. Install only the ones they say yes to. "None" is a fine answer: move on, and don't bring it up again.
 
 Then update `~/agent-team/skills-map.md`: keep the lines marked "in the team" and the ones for skills they have, delete the rest and any empty section, and add skills they already had that fit a role.
 

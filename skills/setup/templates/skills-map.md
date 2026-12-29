@@ -7,6 +7,9 @@ Which skills each agent uses, when they are installed. `skill-scout` rewrites th
 - `apple-design`: Apple-style motion, materials and type in HTML prototypes and web pages.
 - `prototype`: several versions of one UI piece behind a picker. Only when asked for options.
 - `emil-design-eng`: polish details on web components.
+- `ui-ux-pro-max`: palettes, type pairings and layout patterns for a new look.
+- `taste-skill`: landing pages and redesigns that should not look templated.
+- `learn-taste`: turn design corrections into written rules.
 - `store-screenshots` (in the team)
 
 ## game-designer
@@ -27,6 +30,9 @@ Which skills each agent uses, when they are installed. `skill-scout` rewrites th
 - `ponytail`: the least code that does the job.
 
 ## web
+- `choreograph`: several things moving together.
+- `pick-ui-library`: before adding a UI library.
+- `ask-sonner`: only if the site uses Sonner.
 - `gestures`: drag and swipe.
 - `mobile-native`: make pages feel right on a phone.
 - `ponytail`: the least code that does the job.
@@ -34,11 +40,15 @@ Which skills each agent uses, when they are installed. `skill-scout` rewrites th
 ## reviewer
 - `hig-review`: iPhone screens and widgets.
 - `break-ui`: long names, empty lists, huge numbers.
+- `ponytail-review`: bugs and needless code in a change.
 
 ## promo
 - `store-screenshots` (in the team): App Store screenshots.
 
 ## copy-editor, marketer, legal
 - `no-slop` (in the team).
+
+## skill-scout
+- `ask-emil`: which design or motion skill fits.
 
 ## Unassigned

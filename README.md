@@ -34,6 +34,8 @@ Claude installs it, asks a few questions about your work and shows you what to t
 | status | One page: where everything stands |
 | skill-scout | Keeps the team current |
 
+The team works on its own. Some agents get better with free skills made by other people: see the [optional skills](docs/SKILLS.md). Installing them is up to you.
+
 More in the [cheat sheet](docs/CHEATSHEET.md) and [how it works](docs/HOW-IT-WORKS.md).
 
 ## Your information
