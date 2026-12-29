@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Team board</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #0e0e10; color: #e8e8ea; font: 15px/1.4 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Arial, sans-serif; -webkit-text-size-adjust: 100%; }
+  header { padding: 20px 16px 8px; }
+  h1 { margin: 0; font-size: 24px; font-weight: 700; letter-spacing: -0.3px; }
+  .sub { margin: 4px 0 0; color: #8d8d94; font-size: 13px; }
+  /* Tabs: plain CSS radio buttons, no JavaScript (opens on a phone too) */
+  .tabs-in { position: absolute; opacity: 0; pointer-events: none; }
+  .tabs { position: sticky; top: 0; z-index: 2; background: #0e0e10; display: flex; gap: 6px; overflow-x: auto; padding: 10px 16px; border-bottom: 1px solid #1f1f23; scrollbar-width: none; }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tab { flex: none; font-size: 14px; font-weight: 500; color: #b8b8bf; background: #18181b; border: 1px solid #26262b; border-radius: 999px; padding: 6px 12px; cursor: pointer; display: flex; align-items: center; gap: 6px; user-select: none; -webkit-user-select: none; }
+  .tab .n { font-size: 12px; color: #7a7a82; }
+  .tab:hover { border-color: #3a3a40; }
+  .tab.wait, .tab.q { color: #ffb02e; border-color: #4a3712; }
+  .tab.zero { opacity: 0.45; }
+  #t-idea:checked ~ .tabs [for=t-idea], #t-prd:checked ~ .tabs [for=t-prd], #t-planned:checked ~ .tabs [for=t-planned],
+  #t-designing:checked ~ .tabs [for=t-designing], #t-building:checked ~ .tabs [for=t-building], #t-review:checked ~ .tabs [for=t-review],
+  #t-shipped:checked ~ .tabs [for=t-shipped], #t-all:checked ~ .tabs [for=t-all] { background: #e8e8ea; color: #0e0e10; border-color: #e8e8ea; opacity: 1; }
+  #t-wait:checked ~ .tabs [for=t-wait], #t-q:checked ~ .tabs [for=t-q] { background: #ffb02e; color: #1a1205; border-color: #ffb02e; }
+  .tabs-in:checked ~ .tabs label .n { color: inherit; opacity: 0.6; }
+
+  /* One column at a time: cards in a readable grid */
+  .board { padding: 16px 16px 32px; }
+  .col { display: none; }
+  #t-idea:checked ~ .board #c-idea, #t-prd:checked ~ .board #c-prd, #t-planned:checked ~ .board #c-planned,
+  #t-designing:checked ~ .board #c-designing, #t-wait:checked ~ .board #c-wait, #t-q:checked ~ .board #c-q,
+  #t-building:checked ~ .board #c-building, #t-review:checked ~ .board #c-review, #t-shipped:checked ~ .board #c-shipped { display: block; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr)); gap: 12px; align-items: start; }
+
+  /* "All" view: horizontal board, fixed-width columns (Questions stay in their own tab) */
+  #t-all:checked ~ .board { display: flex; gap: 14px; overflow-x: auto; align-items: flex-start; scroll-snap-type: x proximity; }
+  #t-all:checked ~ .board .col { display: block; flex: 0 0 320px; scroll-snap-align: start; background: #131316; border: 1px solid #1f1f23; border-radius: 14px; padding: 12px; }
+  #t-all:checked ~ .board .col.none, #t-all:checked ~ .board #c-q { display: none; }
+  #t-all:checked ~ .board .cards { display: flex; flex-direction: column; gap: 8px; }
+
+  /* Questions */
+  .q-group { background: #18181b; border: 1px solid #4a3712; border-radius: 12px; padding: 14px 16px; }
+  .q-group h3 { margin: 0 0 2px; font-size: 16px; font-weight: 600; }
+  .q-group .how { margin: 0 0 8px; font-size: 13px; color: #8d8d94; }
+  .q-group ol { list-style: none; margin: 0; padding: 0; }
+  .q-group li { display: grid; grid-template-columns: 44px 1fr; gap: 2px 10px; padding: 8px 0; border-top: 1px solid #26262b; font-size: 14px; }
+  .q-group .id { font: 600 13px/1.5 ui-monospace, "SF Mono", Menlo, monospace; color: #ffb02e; }
+  .q-group .rec { grid-column: 2; font-size: 13px; color: #8fd19e; }
+  .q-intro { margin: 0 0 12px; color: #b8b8bf; font-size: 14px; }
+
+  .col h2 { margin: 0 0 10px; font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.6px; color: #8d8d94; display: flex; align-items: center; gap: 8px; }
+  .col h2 .n { background: #222226; color: #b8b8bf; border-radius: 10px; padding: 1px 7px; font-size: 12px; letter-spacing: 0; }
+  .col.wait h2 { color: #ffb02e; }
+  .col.wait h2 .n { background: #3a2a0c; color: #ffb02e; }
+  .card { background: #18181b; border: 1px solid #26262b; border-radius: 12px; padding: 14px 16px; }
+  .wait .card { border-color: #4a3712; }
+  .card.hold { opacity: 0.55; border-style: dashed; }
+  .top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+  .card h3 { margin: 0; font-size: 16px; font-weight: 600; }
+  .app { flex: none; font-size: 12px; color: #b8b8bf; background: #26262b; border-radius: 6px; padding: 2px 7px; }
+  dl { margin: 10px 0 0; display: grid; grid-template-columns: 72px 1fr; gap: 5px 10px; font-size: 14px; }
+  dt.next, dd.next { color: #fff; font-weight: 500; }
+  dt { color: #7a7a82; }
+  dd { margin: 0; color: #d6d6da; overflow-wrap: anywhere; }
+  .q-group, .card { min-width: 0; }
+  code { overflow-wrap: anywhere; font: 12px/1.4 ui-monospace, "SF Mono", Menlo, monospace; color: #a9c7ff; }
+  .empty { color: #5c5c63; font-size: 13px; margin: 0; padding: 4px 0; }
+  footer { padding: 0 16px 28px; color: #5c5c63; font-size: 12px; }
+  @media (max-width: 400px) {
+    .cards { grid-template-columns: 1fr; }
+    #t-all:checked ~ .board .col { flex-basis: 85vw; }
+  }
+</style>
+</head>
+<body>
+<!-- A card, for product-owner to copy:
+    <div class="card">
+      <div class="top"><h3>Title</h3><span class="app">Project</span></div>
+      <dl>
+        <dt>Status</dt><dd></dd>
+        <dt>Owner</dt><dd></dd>
+        <dt class="next">Next</dt><dd class="next"></dd>
+        <dt>Waits on</dt><dd></dd>
+        <dt>Changed</dt><dd></dd>
+        <dt>Link</dt><dd><code></code></dd>
+      </dl>
+    </div>
+  A question group:
+    <div class="q-group"><h3>Project</h3><ol>
+      <li><span class="id">AB1</span><span>Question?</span><span class="rec">Recommended answer</span></li>
+    </ol></div>
+  Keep the counts on the tabs and headings right. Remove class "zero" from a tab when it has cards, and "none" from its column.
+-->
+<header>
+  <h1>Team board</h1>
+  <p class="sub">Kept by product-owner</p>
+</header>
+<input class="tabs-in" type="radio" name="tab" id="t-wait" checked>
+<input class="tabs-in" type="radio" name="tab" id="t-q">
+<input class="tabs-in" type="radio" name="tab" id="t-idea">
+<input class="tabs-in" type="radio" name="tab" id="t-prd">
+<input class="tabs-in" type="radio" name="tab" id="t-planned">
+<input class="tabs-in" type="radio" name="tab" id="t-designing">
+<input class="tabs-in" type="radio" name="tab" id="t-building">
+<input class="tabs-in" type="radio" name="tab" id="t-review">
+<input class="tabs-in" type="radio" name="tab" id="t-shipped">
+<input class="tabs-in" type="radio" name="tab" id="t-all">
+<nav class="tabs" aria-label="Board columns">
+  <label class="tab wait" for="t-wait">Waiting on you <span class="n">0</span></label>
+  <label class="tab q" for="t-q">Questions <span class="n">0</span></label>
+  <label class="tab zero" for="t-idea">Idea <span class="n">0</span></label>
+  <label class="tab zero" for="t-prd">Spec <span class="n">0</span></label>
+  <label class="tab zero" for="t-planned">Planned <span class="n">0</span></label>
+  <label class="tab zero" for="t-designing">Designing <span class="n">0</span></label>
+  <label class="tab zero" for="t-building">Building <span class="n">0</span></label>
+  <label class="tab zero" for="t-review">Review <span class="n">0</span></label>
+  <label class="tab zero" for="t-shipped">Shipped <span class="n">0</span></label>
+  <label class="tab" for="t-all">All <span class="n">0</span></label>
+</nav>
+
+<main class="board">
+  <section class="col none" id="c-idea">
+    <h2>Idea <span class="n">0</span></h2>
+    <div class="cards"><p class="empty">Nothing here yet.</p></div>
+  </section>
+  <section class="col none" id="c-prd">
+    <h2>Spec <span class="n">0</span></h2>
+    <div class="cards"><p class="empty">Nothing here yet.</p></div>
+  </section>
+  <section class="col none" id="c-planned">
+    <h2>Planned <span class="n">0</span></h2>
+    <div class="cards"><p class="empty">Nothing here yet.</p></div>
+  </section>
+  <section class="col none" id="c-designing">
+    <h2>Designing <span class="n">0</span></h2>
+    <div class="cards"><p class="empty">Nothing here yet.</p></div>
+  </section>
+  <section class="col wait" id="c-wait">
+    <h2>Waiting on you <span class="n">0</span></h2>
+    <div class="cards"><p class="empty">Nothing waits on you.</p></div>
+  </section>
+  <section class="col none" id="c-q">
+    <h2>Questions <span class="n">0</span></h2>
+    <div class="cards"><p class="empty">No open questions.</p></div>
+  </section>
+  <section class="col none" id="c-building">
+    <h2>Building <span class="n">0</span></h2>
+    <div class="cards"><p class="empty">Nothing here yet.</p></div>
+  </section>
+  <section class="col none" id="c-review">
+    <h2>Review <span class="n">0</span></h2>
+    <div class="cards"><p class="empty">Nothing here yet.</p></div>
+  </section>
+  <section class="col none" id="c-shipped">
+    <h2>Shipped <span class="n">0</span></h2>
+    <div class="cards"><p class="empty">Nothing here yet.</p></div>
+  </section>
+</main>
+</body>
+</html>

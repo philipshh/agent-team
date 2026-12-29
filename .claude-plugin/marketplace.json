@@ -1,0 +1,12 @@
+{
+  "name": "agent-team",
+  "description": "An agent team that sets itself up around your work",
+  "owner": { "name": "Filip" },
+  "plugins": [
+    {
+      "name": "agent-team",
+      "source": "./",
+      "description": "Fifteen agents for apps, games and websites, with a guided setup."
+    }
+  ]
+}

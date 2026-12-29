@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Store screenshot</title>
+<!--
+  One App Store screenshot: caption above, the real app screenshot in a phone below.
+  render.mjs fills CONFIG and opens this page once per screen with ?i=<index>&set=<main|alt>.
+  Every size is in output pixels (1320 x 2868, the 6.9" iPhone size).
+-->
+<style>
+  :root {
+    --w: 1320px;
+    --h: 2868px;
+    --bg: #F2F1EE;         /* app ground */
+    --ink: #0E0E10;        /* caption color */
+    --sub: #5E5E64;        /* second line */
+    --accent: #12A150;     /* the line and dots above the caption */
+    --font: -apple-system, "SF Pro Display", system-ui, sans-serif;
+    --title-size: 120px;
+    --title-weight: 800;
+    --title-tracking: -0.02em;
+    --sub-size: 58px;
+    --side: 110px;         /* caption side margin */
+    --top: 40px;           /* extra room above the caption */
+    --shot-ratio: 2.1727;  /* capture height / width (2868 / 1320) */
+    --phone-w: 1000px;     /* screen width inside the phone */
+    --bezel: 24px;
+    --bleed: 100px;        /* how far the phone runs off the bottom edge */
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: var(--w); height: var(--h); overflow: hidden; background: var(--bg); }
+  body { font-family: var(--font); color: var(--ink); -webkit-font-smoothing: antialiased; position: relative; }
+
+  /* The caption is centred in the space above the phone, so one-line and two-line captions both sit well. */
+  .caption {
+    position: absolute; left: var(--side); right: var(--side); top: 0;
+    height: calc(var(--h) + var(--bleed) - var(--phone-w) * var(--shot-ratio) - 2 * var(--bezel));
+    padding-top: var(--top);
+    display: flex; flex-direction: column; justify-content: center; text-align: center;
+  }
+  .mark { display: flex; align-items: center; justify-content: center; gap: 0; margin-bottom: 64px; }
+  .mark i { display: block; width: 30px; height: 30px; border-radius: 50%; background: var(--accent); }
+  .mark i.open { background: transparent; border: 8px solid var(--accent); }
+  .mark[hidden] { display: none; }
+  .mark b { display: block; width: 120px; height: 10px; background: var(--accent); }
+  h1 { font-size: var(--title-size); font-weight: var(--title-weight); line-height: 1.04; letter-spacing: var(--title-tracking); text-wrap: balance; }
+  p { margin-top: 34px; font-size: var(--sub-size); font-weight: 500; line-height: 1.2; letter-spacing: -0.01em; color: var(--sub); text-wrap: balance; }
+
+  .phone {
+    position: absolute; left: 50%; bottom: calc(-1 * var(--bleed));
+    transform: translateX(-50%);
+    padding: var(--bezel);
+    background: #0B0B0C;
+    border-radius: calc(var(--phone-w) * 0.107 + var(--bezel));
+    box-shadow: 0 0 0 3px #3A3A3D inset, 0 50px 140px rgba(0, 0, 0, 0.22), 0 10px 30px rgba(0, 0, 0, 0.10);
+  }
+  .screen { position: relative; width: var(--phone-w); border-radius: calc(var(--phone-w) * 0.107); overflow: hidden; background: #000; }
+  .screen img { display: block; width: 100%; }
+  /* Dynamic Island, sized from the 1320 px capture. */
+  .island { position: absolute; left: 50%; transform: translateX(-50%); top: calc(var(--phone-w) * 0.026); width: calc(var(--phone-w) * 0.286); height: calc(var(--phone-w) * 0.084); border-radius: 999px; background: #000; }
+</style>
+</head>
+<body>
+  <div class="caption">
+    <div class="mark" id="mark" hidden><i></i><b></b><i class="open"></i></div>
+    <h1 id="title"></h1>
+    <p id="sub"></p>
+  </div>
+  <div class="phone"><div class="screen"><img id="shot" alt=""><div class="island"></div></div></div>
+<script>
+  const CONFIG = /*__CONFIG__*/null;
+  const q = new URLSearchParams(location.search);
+  const i = Number(q.get("i") || 0), set = q.get("set") || "main";
+  const s = CONFIG.screens[i];
+  const copy = set === "alt" && s.alt ? s.alt : s;
+  const root = document.documentElement.style;
+  for (const [k, v] of Object.entries({ ...CONFIG.style, ...(s.style || {}) })) root.setProperty("--" + k, v);
+  document.getElementById("title").textContent = copy.title;
+  const sub = document.getElementById("sub");
+  if (copy.sub) sub.textContent = copy.sub; else sub.remove();
+  document.getElementById("mark").hidden = !CONFIG.mark;
+  document.getElementById("shot").src = s.shot;
+</script>
+</body>
+</html>

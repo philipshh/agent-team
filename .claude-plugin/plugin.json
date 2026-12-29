@@ -1,0 +1,8 @@
+{
+  "name": "agent-team",
+  "description": "Fifteen agents that plan, design, build, check, write, launch and keep track of apps, games and websites. Sets itself up around your own work.",
+  "author": { "name": "Filip" },
+  "homepage": "https://github.com/philipshh/agent-team",
+  "repository": "https://github.com/philipshh/agent-team",
+  "keywords": ["agents", "team", "design", "swiftui", "web", "games"]
+}

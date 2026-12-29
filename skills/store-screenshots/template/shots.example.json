@@ -1,0 +1,15 @@
+{
+  "app": "My App",
+  "out": "iphone-6.9",
+  "outAlt": "alt",
+  "style": { "bg": "#F2F1EE", "ink": "#0E0E10", "sub": "#5E5E64", "accent": "#2F5BEA" },
+  "screens": [
+    {
+      "name": "home",
+      "shot": "../iphone-6.9/01-home.png",
+      "title": "What it does for you",
+      "sub": "One short sentence, if it needs one.",
+      "alt": { "title": "Another way to say it" }
+    }
+  ]
+}
